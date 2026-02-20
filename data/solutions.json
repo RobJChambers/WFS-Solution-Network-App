@@ -1,0 +1,421 @@
+{
+  "phases": [
+    {
+      "id": "standardisation",
+      "name": "Standardisation",
+      "solutions": [
+        {
+          "id": "kubrick_skill_taxonomy",
+          "name": "Kubrick Skill Taxonomy",
+          "description": "A standardised taxonomy of skills and competencies that serves as the foundational classification layer across all Kubrick workforce data. Enables consistent skill tagging, comparison, and reporting across all downstream tools and processes.",
+          "upstream": [],
+          "downstream": ["kubrick_weighted_pipeline", "kubrick_skill_extraction_tool", "skills_capture_tool"],
+          "stakeholders": ["Workforce Strategy Team", "L&D", "Delivery Directors"],
+          "enablers": ["Confluence", "Excel"],
+          "tasks": [
+            {"name": "Define tier 1–3 skill categories", "status": "done"},
+            {"name": "Align taxonomy with Coresignal job role data", "status": "in_progress"},
+            {"name": "Publish taxonomy v1.0 to Confluence", "status": "todo"}
+          ],
+          "backlog": [
+            "Version control mechanism for taxonomy updates",
+            "Taxonomy visualisation layer",
+            "Quarterly review process with L&D"
+          ],
+          "blockers": [],
+          "budget": null
+        }
+      ]
+    },
+    {
+      "id": "data_sources",
+      "name": "Data Sources",
+      "solutions": [
+        {
+          "id": "kubrick_weighted_pipeline",
+          "name": "Kubrick Weighted Pipeline",
+          "description": "A probability-weighted view of the Kubrick commercial pipeline, sourced from Salesforce CRM data and informed by the Skill Taxonomy. Used to generate forward-looking demand signals for workforce planning.",
+          "upstream": ["kubrick_skill_taxonomy", "kubrick_salesforce"],
+          "downstream": ["hercules_2", "kubrick_pipeline_forecast"],
+          "stakeholders": ["Commercial Team", "Workforce Strategy", "Delivery"],
+          "enablers": ["Salesforce", "Excel", "Python"],
+          "tasks": [
+            {"name": "Define weighting methodology", "status": "done"},
+            {"name": "Automate weekly pipeline pull from Salesforce", "status": "in_progress"}
+          ],
+          "backlog": [
+            "Automated refresh schedule",
+            "Scenario weighting toggles (optimistic / base / pessimistic)"
+          ],
+          "blockers": ["Salesforce API access permissions pending"],
+          "budget": null
+        },
+        {
+          "id": "coresignal_linkedin_s3",
+          "name": "Coresignal LinkedIn S3 Bucket",
+          "description": "External LinkedIn profile and job posting data sourced via Coresignal and stored in an AWS S3 bucket. Provides market-level intelligence on skill availability, talent pool dynamics, and competitor hiring signals.",
+          "upstream": [],
+          "downstream": ["hercules_2", "kubrick_skill_extraction_tool"],
+          "stakeholders": ["Workforce Strategy Team", "Data Engineering"],
+          "enablers": ["AWS S3", "Python", "Coresignal API"],
+          "tasks": [
+            {"name": "Validate S3 bucket access and schema", "status": "done"},
+            {"name": "Define data refresh cadence", "status": "in_progress"}
+          ],
+          "backlog": [
+            "Automated data quality checks pipeline",
+            "Schema documentation in Confluence"
+          ],
+          "blockers": [],
+          "budget": {
+            "Coresignal subscription": "£TBC / year",
+            "AWS S3 storage & egress": "£TBC / month"
+          }
+        },
+        {
+          "id": "kubrick_salesforce",
+          "name": "Kubrick Salesforce",
+          "description": "Kubrick's CRM system storing client opportunity, consultant placement, and commercial pipeline data. Acts as the primary operational data source for workforce and commercial analysis across multiple downstream tools.",
+          "upstream": [],
+          "downstream": ["kubrick_weighted_pipeline", "kubrick_resourcing_operations_assistant"],
+          "stakeholders": ["Commercial Team", "Operations", "Finance"],
+          "enablers": ["Salesforce CRM"],
+          "tasks": [
+            {"name": "Map relevant Salesforce objects to WFS data model", "status": "in_progress"}
+          ],
+          "backlog": [
+            "Define canonical field mapping document",
+            "Automate data export to central data warehouse"
+          ],
+          "blockers": ["Salesforce object-level permissions review required"],
+          "budget": null
+        }
+      ]
+    },
+    {
+      "id": "data_processing",
+      "name": "Data Processing & Analysis",
+      "solutions": [
+        {
+          "id": "hercules_2",
+          "name": "Hercules 2.0",
+          "description": "The core data processing engine for the Kubrick Workforce Strategy. Ingests pipeline and market-level data to produce structured workforce supply, demand, and gap analysis outputs that feed all planning and forecasting tools.",
+          "upstream": ["kubrick_weighted_pipeline", "coresignal_linkedin_s3"],
+          "downstream": ["target_operating_model", "swp_analysis_tool", "hercules_commercial_analytics"],
+          "stakeholders": ["Workforce Strategy Team", "Data Engineering", "Senior Leadership"],
+          "enablers": ["Python", "AWS", "Pandas", "dbt"],
+          "tasks": [
+            {"name": "Output schema v2 definition", "status": "done"},
+            {"name": "Migrate Hercules 1.0 logic to modular Python", "status": "in_progress"},
+            {"name": "Integrate weighted pipeline as demand input", "status": "todo"}
+          ],
+          "backlog": [
+            "Unit test coverage across all modules",
+            "Automated pipeline orchestration (Airflow / Prefect)",
+            "Full documentation of transformation logic"
+          ],
+          "blockers": ["Dependency on pipeline data model finalisation"],
+          "budget": {
+            "Cloud compute (AWS)": "£TBC / month",
+            "Engineering time": "£TBC"
+          }
+        },
+        {
+          "id": "target_operating_model",
+          "name": "Target Operating Model (TOM)",
+          "description": "A structured model defining the intended future state of the Kubrick workforce — covering headcount targets, skill mix, and role composition by business unit. Used as the benchmark for gap analysis and scenario simulation.",
+          "upstream": ["hercules_2"],
+          "downstream": ["kubrick_workforce_simulator", "swp_analysis_tool", "consultant_uplift_calculator"],
+          "stakeholders": ["HR", "Workforce Strategy", "Senior Leadership"],
+          "enablers": ["Excel", "Confluence", "PowerPoint"],
+          "tasks": [
+            {"name": "Define TOM structure and dimensions", "status": "in_progress"},
+            {"name": "Align TOM with business unit leads", "status": "todo"}
+          ],
+          "backlog": [
+            "Turn TOM into a parameterised data model",
+            "Version history and change log tracking"
+          ],
+          "blockers": [],
+          "budget": null
+        },
+        {
+          "id": "kubrick_pipeline_forecast",
+          "name": "Kubrick Pipeline Forecast",
+          "description": "A time-series forecast of Kubrick's commercial pipeline, generating forward demand projections for workforce planning. Integrates probability-weighted deal data with historical conversion rates and seasonality signals.",
+          "upstream": ["kubrick_weighted_pipeline"],
+          "downstream": ["kubrick_workforce_simulator", "ws_kpi_dashboard"],
+          "stakeholders": ["Commercial Team", "Workforce Strategy", "Finance"],
+          "enablers": ["Python", "Excel", "Prophet / statsmodels"],
+          "tasks": [
+            {"name": "Define forecast model methodology", "status": "done"},
+            {"name": "Backtest against historical pipeline data", "status": "in_progress"}
+          ],
+          "backlog": [
+            "Scenario-based forecast modes (optimistic / base / pessimistic)",
+            "Forecast confidence interval visualisation"
+          ],
+          "blockers": [],
+          "budget": null
+        },
+        {
+          "id": "swp_analysis_tool",
+          "name": "SWP Analysis Tool / Dashboard",
+          "description": "The Strategic Workforce Planning analysis layer. Combines workforce supply and demand outputs from Hercules and the Target Operating Model to identify capability gaps and generate recommended workforce actions.",
+          "upstream": ["hercules_2", "target_operating_model"],
+          "downstream": ["kubrick_supply_demand_dashboard", "ws_kpi_dashboard"],
+          "stakeholders": ["Workforce Strategy Team", "HR", "Senior Leadership"],
+          "enablers": ["Python", "Streamlit", "Power BI"],
+          "tasks": [
+            {"name": "Define SWP methodology and gap scoring", "status": "done"},
+            {"name": "Build gap analysis module", "status": "in_progress"},
+            {"name": "Integrate scenario planning inputs", "status": "todo"}
+          ],
+          "backlog": [
+            "Export to PowerPoint report",
+            "Time-phased gap analysis view",
+            "Action recommendation engine"
+          ],
+          "blockers": [],
+          "budget": null
+        }
+      ]
+    },
+    {
+      "id": "forecasting",
+      "name": "Forecasting & Simulation",
+      "solutions": [
+        {
+          "id": "kubrick_workforce_simulator",
+          "name": "Kubrick Workforce Simulator",
+          "description": "A simulation engine enabling users to model different workforce scenarios — such as hiring ramps, attrition rates, and skill development timelines — and assess their impact on workforce composition and commercial readiness.",
+          "upstream": ["target_operating_model", "kubrick_pipeline_forecast"],
+          "downstream": ["hercules_commercial_analytics"],
+          "stakeholders": ["Workforce Strategy", "HR", "Finance", "Senior Leadership"],
+          "enablers": ["Python", "Monte Carlo simulation libraries", "Streamlit"],
+          "tasks": [
+            {"name": "Design scenario parameter inputs", "status": "in_progress"},
+            {"name": "Build base simulation engine", "status": "todo"}
+          ],
+          "backlog": [
+            "Multi-scenario comparison view",
+            "What-if hiring plan modeller",
+            "Integration with financial planning model"
+          ],
+          "blockers": ["TOM data model must be finalised before simulation parameters can be locked"],
+          "budget": null
+        },
+        {
+          "id": "hercules_commercial_analytics",
+          "name": "Hercules - Commercial Analytics Insights",
+          "description": "The commercial analytics output layer of Hercules. Translates workforce data into commercial-facing insights — including margin impact of skill gaps, revenue uplift potential from targeted hiring, and supply-demand efficiency metrics.",
+          "upstream": ["hercules_2", "kubrick_workforce_simulator"],
+          "downstream": ["ws_kpi_dashboard"],
+          "stakeholders": ["Commercial Team", "Finance", "Senior Leadership"],
+          "enablers": ["Python", "Power BI", "Excel"],
+          "tasks": [
+            {"name": "Define commercial KPI set", "status": "in_progress"},
+            {"name": "Map KPIs to Hercules 2.0 output schema", "status": "todo"}
+          ],
+          "backlog": [
+            "Revenue impact modelling by skill cluster",
+            "Margin sensitivity analysis"
+          ],
+          "blockers": [],
+          "budget": null
+        }
+      ]
+    },
+    {
+      "id": "resourcing",
+      "name": "Resourcing & Operations",
+      "solutions": [
+        {
+          "id": "kubrick_skill_extraction_tool",
+          "name": "Kubrick Skill Extraction Tool",
+          "description": "An NLP-based tool that automatically extracts skills from CVs, LinkedIn profiles, and job descriptions, mapping them to the Kubrick Skill Taxonomy for consistent classification across the consultant population.",
+          "upstream": ["kubrick_skill_taxonomy", "coresignal_linkedin_s3"],
+          "downstream": ["skills_capture_tool", "consultant_profile_builder"],
+          "stakeholders": ["Workforce Strategy", "L&D", "Delivery"],
+          "enablers": ["Python", "spaCy / Hugging Face", "AWS"],
+          "tasks": [
+            {"name": "Build taxonomy-mapped skill extraction model", "status": "in_progress"},
+            {"name": "Validate extraction against manual tagging baseline", "status": "todo"}
+          ],
+          "backlog": [
+            "Fine-tune model on Kubrick-specific corpus",
+            "REST API endpoint for real-time extraction"
+          ],
+          "blockers": [],
+          "budget": {
+            "NLP model hosting (AWS)": "£TBC / month"
+          }
+        },
+        {
+          "id": "skills_capture_tool",
+          "name": "Skills Capture Tool",
+          "description": "A structured tool enabling consultants and managers to capture, validate, and update skill profiles. Combines automated extraction with manual confirmation workflows to maintain high-quality, current skill data.",
+          "upstream": ["kubrick_skill_taxonomy", "kubrick_skill_extraction_tool"],
+          "downstream": ["kubrick_supply_demand_dashboard", "skills_reporting_dashboard"],
+          "stakeholders": ["L&D", "Delivery Directors", "Consultants"],
+          "enablers": ["Streamlit", "Python", "Azure SQL"],
+          "tasks": [
+            {"name": "Design skill capture UX", "status": "done"},
+            {"name": "Build form validation logic", "status": "in_progress"}
+          ],
+          "backlog": [
+            "Manager approval workflow",
+            "Integration with Consultant Profile Builder",
+            "Reminders and data freshness nudges"
+          ],
+          "blockers": [],
+          "budget": null
+        },
+        {
+          "id": "kubrick_resourcing_operations_assistant",
+          "name": "Kubrick Resourcing & Operations Assistant",
+          "description": "An AI-assisted tool supporting the resourcing team with consultant matching, opportunity fit assessment, and operational workflow automation to reduce manual effort and improve placement quality.",
+          "upstream": ["kubrick_salesforce", "consultant_profile_builder"],
+          "downstream": ["opportunity_advertisement"],
+          "stakeholders": ["Resourcing Team", "Delivery Directors", "Operations"],
+          "enablers": ["Python", "OpenAI API", "Salesforce", "Streamlit"],
+          "tasks": [
+            {"name": "Define matching algorithm requirements", "status": "in_progress"},
+            {"name": "Build consultant-opportunity fit scorer", "status": "todo"}
+          ],
+          "backlog": [
+            "Natural language query interface for resourcing searches",
+            "Automated placement communication drafting"
+          ],
+          "blockers": ["OpenAI API governance approval required"],
+          "budget": {
+            "LLM API costs (OpenAI)": "£TBC / month"
+          }
+        },
+        {
+          "id": "consultant_profile_builder",
+          "name": "Consultant Profile Builder",
+          "description": "A tool for building and maintaining rich, structured consultant profiles — covering skills, experience, availability, project history, and development status — drawing from multiple data sources into a single unified view.",
+          "upstream": ["kubrick_skill_extraction_tool", "skills_capture_tool"],
+          "downstream": ["kubrick_resourcing_operations_assistant"],
+          "stakeholders": ["Delivery Directors", "L&D", "Resourcing Team", "Consultants"],
+          "enablers": ["Python", "Streamlit", "Azure SQL"],
+          "tasks": [
+            {"name": "Define profile data schema", "status": "done"},
+            {"name": "Build profile creation and edit UI", "status": "in_progress"}
+          ],
+          "backlog": [
+            "PDF profile export",
+            "Side-by-side consultant comparison view",
+            "Integration with LMS for training history"
+          ],
+          "blockers": [],
+          "budget": null
+        },
+        {
+          "id": "consultant_uplift_calculator",
+          "name": "Consultant Uplift Calculator",
+          "description": "A tool for calculating the projected skill uplift and commercial value of L&D investment in individual consultants or cohorts, benchmarked against Target Operating Model skill targets and rate card data.",
+          "upstream": ["target_operating_model", "consultant_profile_builder"],
+          "downstream": ["kubrick_supply_demand_dashboard"],
+          "stakeholders": ["L&D", "Finance", "Workforce Strategy"],
+          "enablers": ["Python", "Excel", "Streamlit"],
+          "tasks": [
+            {"name": "Define uplift value framework", "status": "in_progress"},
+            {"name": "Map skill uplift to commercial rate card uplift", "status": "todo"}
+          ],
+          "backlog": [
+            "Cohort-level training ROI modelling",
+            "Integration test with Consultant Profile Builder"
+          ],
+          "blockers": [],
+          "budget": null
+        },
+        {
+          "id": "opportunity_advertisement",
+          "name": "Opportunity Advertisement",
+          "description": "A tool that facilitates the creation and targeted distribution of client opportunity advertisements to relevant consultants, optimising matching speed and communication quality at scale.",
+          "upstream": ["kubrick_resourcing_operations_assistant"],
+          "downstream": [],
+          "stakeholders": ["Resourcing Team", "Consultants", "Delivery Directors"],
+          "enablers": ["Python", "Email APIs", "Streamlit"],
+          "tasks": [
+            {"name": "Define opportunity brief template", "status": "done"},
+            {"name": "Build consultant targeting and distribution logic", "status": "todo"}
+          ],
+          "backlog": [
+            "Consultant self-service expression of interest flow",
+            "Advertisement engagement analytics"
+          ],
+          "blockers": [],
+          "budget": null
+        }
+      ]
+    },
+    {
+      "id": "dashboards",
+      "name": "Dashboards",
+      "solutions": [
+        {
+          "id": "kubrick_supply_demand_dashboard",
+          "name": "Kubrick Supply Demand Dashboard",
+          "description": "The primary operational dashboard for visualising supply and demand dynamics across the Kubrick workforce. Covers skill availability, utilisation rates, forward gap projections, and planning signals for delivery and resourcing teams.",
+          "upstream": ["swp_analysis_tool", "skills_capture_tool", "consultant_uplift_calculator"],
+          "downstream": [],
+          "stakeholders": ["Workforce Strategy", "Delivery Directors", "HR", "Senior Leadership"],
+          "enablers": ["Streamlit", "Power BI", "Python"],
+          "tasks": [
+            {"name": "Define core KPI set for dashboard", "status": "done"},
+            {"name": "Build supply vs demand chart module", "status": "in_progress"}
+          ],
+          "backlog": [
+            "Drill-down view by business unit and skill cluster",
+            "Export to PDF for board packs",
+            "Role-based access control"
+          ],
+          "blockers": [],
+          "budget": null
+        },
+        {
+          "id": "skills_reporting_dashboard",
+          "name": "Skills Reporting (Dashboard)",
+          "description": "A reporting dashboard surfacing skill distribution, coverage gaps, and growth trends across the Kubrick consultant population. Supports L&D prioritisation, workforce capability planning, and skills investment decisions.",
+          "upstream": ["skills_capture_tool"],
+          "downstream": [],
+          "stakeholders": ["L&D", "Delivery Directors", "Workforce Strategy"],
+          "enablers": ["Streamlit", "Power BI"],
+          "tasks": [
+            {"name": "Define skill coverage metrics", "status": "in_progress"},
+            {"name": "Build cohort skills heatmap", "status": "todo"}
+          ],
+          "backlog": [
+            "Skills gap to training recommendation engine",
+            "Historical skill progression tracking per consultant"
+          ],
+          "blockers": [],
+          "budget": null
+        },
+        {
+          "id": "ws_kpi_dashboard",
+          "name": "WS KPI Dashboard",
+          "description": "The top-level Workforce Strategy KPI dashboard aggregating the most critical metrics across supply, demand, commercial performance, and capability dimensions for senior leadership review and strategic decision-making.",
+          "upstream": ["kubrick_pipeline_forecast", "swp_analysis_tool", "hercules_commercial_analytics"],
+          "downstream": [],
+          "stakeholders": ["Senior Leadership", "Workforce Strategy", "Finance"],
+          "enablers": ["Power BI", "Streamlit", "Python"],
+          "tasks": [
+            {"name": "Define WS KPI framework", "status": "done"},
+            {"name": "Connect KPI data sources to dashboard", "status": "in_progress"},
+            {"name": "Build executive summary view", "status": "todo"}
+          ],
+          "backlog": [
+            "Automated weekly KPI commentary generation",
+            "Threshold-based alert and notification system"
+          ],
+          "blockers": [],
+          "budget": null
+        }
+      ]
+    }
+  ]
+}
